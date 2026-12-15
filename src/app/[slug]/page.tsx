@@ -77,6 +77,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return {
     title,
     description: inv.greeting ?? undefined,
+    // Undangan bersifat privat — hanya untuk yang punya link. Jangan diindeks
+    // mesin pencari (preview WhatsApp/OG tetap jalan karena tidak butuh indeks).
+    robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
     openGraph: {
       title,
       description: inv.greeting ?? undefined,
