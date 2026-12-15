@@ -69,6 +69,15 @@ export default async function ContohUndanganPage() {
             ))}
           </div>
         )}
+
+        <div className="mt-10 text-center">
+          <a
+            href="/contoh-dashboard"
+            className="inline-block border border-groove-line-dark rounded-full px-6 py-3 text-sm text-groove-bg/80 hover:text-groove-bg hover:bg-groove-bg/10 transition-colors"
+          >
+            Lihat contoh dashboard client (pantau tamu &amp; RSVP) →
+          </a>
+        </div>
       </section>
     </main>
   );
