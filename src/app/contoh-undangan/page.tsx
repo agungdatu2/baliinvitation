@@ -11,15 +11,13 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-function formatEventDate(d: Date) {
-  return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(d);
-}
-
 export default async function ContohUndanganPage() {
-  const invitations = await prisma.invitation.findMany({
-    where: { showAsExample: true, status: "published" },
-    include: { template: true },
-    orderBy: { updatedAt: "desc" },
+  // Contoh = preview tiap tema aktif dengan DATA DUMMY (theme-preview), bukan
+  // undangan client asli — data client tidak pernah ditampilkan di halaman publik.
+  const themes = await prisma.template.findMany({
+    where: { isActive: true },
+    select: { key: true, name: true, tagline: true },
+    orderBy: { createdAt: "asc" },
   });
 
   return (
@@ -40,34 +38,33 @@ export default async function ContohUndanganPage() {
             Lihat Undangan yang Sudah Jadi
           </h1>
           <p className="text-groove-bg/60 mt-4 max-w-lg mx-auto text-sm">
-            Data pasangan di bawah ini contoh (bukan client asli) — untuk melihat pengalaman lengkap sebuah undangan
-            yang sudah dipublikasikan.
+            Semua nama, foto, dan detail acara di bawah ini adalah data dummy — bukan client asli. Buka salah satu
+            untuk merasakan pengalaman lengkap sebuah undangan.
           </p>
         </div>
 
-        {invitations.length === 0 ? (
-          <p className="text-center text-groove-bg/50 text-sm">Belum ada contoh undangan yang dipublikasikan.</p>
+        {themes.length === 0 ? (
+          <p className="text-center text-groove-bg/50 text-sm">Belum ada contoh undangan.</p>
         ) : (
           <div className="space-y-4">
-            {invitations.map((inv, i) => (
-              <ScrollReveal key={inv.id} delay={i * 100}>
-                <a
-                  href={`/${inv.slug}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center justify-between gap-4 border border-groove-line-dark rounded-2xl px-6 py-5 bg-groove-bg/5 hover:bg-groove-bg/10 transition-colors"
-                >
+            {themes.map((t, i) => (
+              <ScrollReveal key={t.key} delay={i * 100}>
+                <div className="flex flex-wrap items-center justify-between gap-4 border border-groove-line-dark rounded-2xl px-6 py-5 bg-groove-bg/5">
                   <div>
                     <h2 className="font-groove-display text-2xl mb-1" style={{ fontWeight: 500 }}>
-                      {inv.hostName || `${inv.groomNickname} & ${inv.brideNickname}`}
+                      {t.name}
                     </h2>
-                    <p className="text-xs uppercase tracking-widest text-groove-primary-light">
-                      {inv.template.name}
-                    </p>
-                    <p className="text-sm text-groove-bg/50 mt-1">{formatEventDate(inv.eventDate)}</p>
+                    {t.tagline && <p className="text-xs uppercase tracking-widest text-groove-primary-light">{t.tagline}</p>}
                   </div>
-                  <span className="text-groove-bg/60 text-sm whitespace-nowrap">Lihat →</span>
-                </a>
+                  <div className="flex gap-4 text-sm text-groove-bg/70">
+                    <a href={`/theme-preview/${t.key}?intro=0`} target="_blank" rel="noreferrer" className="hover:text-groove-bg">
+                      Indonesia →
+                    </a>
+                    <a href={`/theme-preview/${t.key}?intro=0&lang=en`} target="_blank" rel="noreferrer" className="hover:text-groove-bg">
+                      English →
+                    </a>
+                  </div>
+                </div>
               </ScrollReveal>
             ))}
           </div>
