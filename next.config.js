@@ -1,5 +1,21 @@
 /** @type {import('next').NextConfig} */
+// Header keamanan — sekaligus menutup informasi yang membantu fingerprinting stack.
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  { key: "X-DNS-Prefetch-Control", value: "off" },
+];
+
 const nextConfig = {
+  // Hilangkan header "X-Powered-By: Next.js".
+  poweredByHeader: false,
+  // Jangan pernah publikasikan source map ke browser.
+  productionBrowserSourceMaps: false,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "**" }, // batasi ke domain CDN kamu di produksi
