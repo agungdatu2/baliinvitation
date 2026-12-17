@@ -139,7 +139,7 @@ export default function GallerySection({ data, images: imagesProp }: { data: Inv
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="fixed inset-0 z-[9500] flex items-center justify-center bg-black/90 p-4"
+              className="fixed inset-0 z-[9500] flex items-center justify-center bg-black/95 p-4"
               onClick={close}
             >
               <button onClick={close} aria-label="Close" className="absolute right-5 top-5 rounded-full border border-white/30 p-2 text-white hover:bg-white/10">
