@@ -9,6 +9,7 @@ import Hero from "./Hero";
 import VerseSection from "./VerseSection";
 import CoupleSection from "./CoupleSection";
 import EventDetails from "./EventDetails";
+import GallerySection from "./GallerySection";
 // SEMENTARA: section di bawah Hero masih meminjam komponen Nocturne sampai
 // didesain ulang satu per satu bareng client (cover + hero sudah Solace).
 // Ganti satu per satu dengan versi di folder ini, lalu hapus import ini.
@@ -25,6 +26,7 @@ export default function SolaceTemplate({ data, guestName, guestId }: TemplatePro
   const [musicPlaying, setMusicPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const t = getDict(data.language);
+  const visibleGalleryImages = data.maxGalleryImages ? data.galleryImages.slice(0, data.maxGalleryImages) : data.galleryImages;
 
   const eventDateLabel = new Date(data.eventDate).toLocaleDateString(t.dateLocale, {
     weekday: "long",
@@ -102,6 +104,7 @@ export default function SolaceTemplate({ data, guestName, guestId }: TemplatePro
           <VerseSection data={data} />
           <CoupleSection data={data} />
           <EventDetails data={data} />
+          <GallerySection data={data} images={visibleGalleryImages} />
           {data.bankAccounts && data.bankAccounts.length > 0 && (
             <WeddingGift accounts={data.bankAccounts} image={data.weddingGiftImage || data.reverieSaveTheDateImage} lang={data.language} />
           )}
