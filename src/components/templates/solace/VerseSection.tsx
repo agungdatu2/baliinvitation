@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { InvitationData } from "@/types/invitation";
 import { getDict } from "@/lib/i18n/lume";
+import { BODY } from "./typography";
 
 const fadeIn = (delay = 0) => ({
   initial: { opacity: 0, y: 24 },
@@ -32,7 +33,7 @@ export default function VerseSection({ data }: { data: InvitationData }) {
     <section id="verse" className="bg-[#fdfcf8] text-[#3f4034] px-6 py-24 md:py-36">
       <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
         {reference && (
-          <motion.p {...fadeIn()} className="font-solace-script text-6xl md:text-7xl leading-tight text-[#2b2f18]/85">
+          <motion.p {...fadeIn()} className="font-solace-script text-4xl md:text-5xl leading-tight text-[#2b2f18]/85">
             {reference}
           </motion.p>
         )}
@@ -47,7 +48,7 @@ export default function VerseSection({ data }: { data: InvitationData }) {
 
         <motion.p
           {...fadeIn(0.3)}
-          className="mt-10 md:mt-12 font-groove-label text-[15px] md:text-lg leading-[2] md:leading-[2.1] tracking-[0.06em] text-[#3f4034]/85"
+          className={`mt-10 md:mt-12 ${BODY} md:leading-[2] tracking-[0.04em] text-[#3f4034]/85`}
         >
           {text}
         </motion.p>

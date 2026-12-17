@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { InvitationData } from "@/types/invitation";
 import { getDict } from "@/lib/i18n/lume";
+import { BODY } from "./typography";
 
 function InstagramIcon({ className }: { className?: string }) {
   return (
@@ -102,7 +103,7 @@ function Person({
 
       <div className="mt-5 h-px w-10 bg-[#2b2f18]/25" />
       <p className="mt-5 font-groove-label text-[11px] uppercase tracking-[0.25em] text-[#2b2f18]/55">{childLabel}</p>
-      <p className="mt-2 max-w-xs font-groove-body text-sm leading-relaxed text-[#2b2f18]/80">{parents}</p>
+      <p className={`mt-2 max-w-xs ${BODY} text-[#2b2f18]/80`}>{parents}</p>
 
       {handle && (
         <a

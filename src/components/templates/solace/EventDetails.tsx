@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { MapPin, Tv } from "lucide-react";
 import { InvitationData } from "@/types/invitation";
 import { getDict } from "@/lib/i18n/lume";
+import { BODY } from "./typography";
 
 const fadeIn = (delay = 0) => ({
   initial: { opacity: 0, y: 28 },
@@ -84,7 +85,7 @@ export default function EventDetails({ data }: { data: InvitationData }) {
                   </p>
                 )}
                 {time && <p className="mt-1 font-groove-display italic text-xl text-[#d9c9a3]">{time}</p>}
-                {place && <p className="mt-5 font-groove-body text-sm md:text-base leading-relaxed text-[#f6f1e7]/80">{place}</p>}
+                {place && <p className={`mt-5 ${BODY} text-[#f6f1e7]/80`}>{place}</p>}
                 {ev.mapsUrl && (
                   <a
                     href={ev.mapsUrl}
@@ -106,7 +107,7 @@ export default function EventDetails({ data }: { data: InvitationData }) {
                 {t.dresscode}
               </h3>
               <div className="mx-auto my-5 h-px w-10 bg-[#d9c9a3]/60" />
-              <p className="font-groove-body text-sm md:text-base leading-relaxed text-[#f6f1e7]/80">{t.dresscodeNote}</p>
+              <p className={`${BODY} text-[#f6f1e7]/80`}>{t.dresscodeNote}</p>
               <div className="mt-6 flex items-center justify-center gap-3">
                 {data.dressCode.map((item, i) => (
                   <span key={i} className="h-9 w-9 rounded-full border border-[#f6f1e7]/40" style={{ backgroundColor: item.hex }} aria-hidden="true" />
@@ -121,7 +122,7 @@ export default function EventDetails({ data }: { data: InvitationData }) {
                 {t.liveStreamingTitle}
               </h3>
               <div className="mx-auto my-5 h-px w-10 bg-[#d9c9a3]/60" />
-              {data.livestreamNote && <p className="font-groove-body text-sm md:text-base leading-relaxed text-[#f6f1e7]/80">{data.livestreamNote}</p>}
+              {data.livestreamNote && <p className={`${BODY} text-[#f6f1e7]/80`}>{data.livestreamNote}</p>}
               <a
                 href={data.livestreamUrl}
                 target="_blank"
