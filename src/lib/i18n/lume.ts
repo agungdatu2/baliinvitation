@@ -80,6 +80,7 @@ export const LUME_DICT = {
     sending: "Sending...",
     send: "Send",
     rsvpNext: "Next",
+    rsvpError: "Gagal mengirim. Silakan coba lagi.",
     rsvpBack: "Back",
 
     // Gallery
@@ -188,6 +189,7 @@ export const LUME_DICT = {
     sending: "Sending...",
     send: "Send",
     rsvpNext: "Next",
+    rsvpError: "Couldn't send. Please try again.",
     rsvpBack: "Back",
 
     galleryHeading: "Our Pre-Wedding Celebration.",

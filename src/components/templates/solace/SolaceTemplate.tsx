@@ -10,11 +10,11 @@ import VerseSection from "./VerseSection";
 import CoupleSection from "./CoupleSection";
 import EventDetails from "./EventDetails";
 import GallerySection from "./GallerySection";
+import RSVPSection from "./RSVPSection";
 // SEMENTARA: section di bawah Hero masih meminjam komponen Nocturne sampai
 // didesain ulang satu per satu bareng client (cover + hero sudah Solace).
 // Ganti satu per satu dengan versi di folder ini, lalu hapus import ini.
 import WeddingGift from "../nocturne/WeddingGift";
-import RSVPForm from "../nocturne/RSVPForm";
 import ClosingFooter from "../nocturne/ClosingFooter";
 
 // Tema baru "Solace" (krem hangat & zaitun, foto-penuh editorial) — sedang
@@ -108,7 +108,7 @@ export default function SolaceTemplate({ data, guestName, guestId }: TemplatePro
           {data.bankAccounts && data.bankAccounts.length > 0 && (
             <WeddingGift accounts={data.bankAccounts} image={data.weddingGiftImage || data.reverieSaveTheDateImage} lang={data.language} />
           )}
-          <RSVPForm
+          <RSVPSection
             invitationId={data.id ?? data.slug}
             guestName={guestName}
             guestId={guestId}
