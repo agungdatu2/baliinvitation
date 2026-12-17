@@ -172,7 +172,14 @@ export default function ThemePreviewPage({
     brideInstagram: "ayu.kirana",
     eventTitle: isConfetti ? searchParams.title || "Ulang Tahun ke-1" : isGrandOpening ? "Grand Opening" : undefined,
     hostName: isConfetti ? searchParams.host || "Kayla Putri Anindya" : isGrandOpening ? "Surya Perkasa Motor" : undefined,
-    quote: isConfetti ? searchParams.sign || "Ayah & Bunda" : content.quote,
+    quote: isConfetti
+      ? searchParams.sign || "Ayah & Bunda"
+      : params.key === "solace"
+        ? // Format Solace: baris 1 = rujukan (tulisan tangan), sisanya = isi doa.
+          language === "en"
+          ? "Rg Veda X.85.42.\nO Lord, bestow upon this couple lasting happiness, health, and unity that is never broken, a long life, and a home full of joy together with all their descendants."
+          : "Rg Veda X.85.42.\nYa Tuhanku Yang Maha Pengasih, anugrahkanlah kepada pasangan ini senantiasa kebahagiaan, kesehatan, tetap bersatu dan tidak pernah terpisahkan, panjang umur dan tinggal di rumah yang penuh kegembiraan bersama seluruh keturunannya"
+        : content.quote,
     greeting: isConfetti
       ? "Dengan penuh syukur dan cinta, kami mengundang Anda untuk ikut merayakan hari bahagia si kecil."
       : isGrandOpening

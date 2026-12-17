@@ -6,6 +6,7 @@ import { TemplateProps } from "@/types/invitation";
 import { getDict } from "@/lib/i18n/lume";
 import SplashGate from "./SplashGate";
 import Hero from "./Hero";
+import VerseSection from "./VerseSection";
 import CoupleSection from "./CoupleSection";
 import EventDetails from "./EventDetails";
 // SEMENTARA: section di bawah Hero masih meminjam komponen Nocturne sampai
@@ -98,6 +99,7 @@ export default function SolaceTemplate({ data, guestName, guestId }: TemplatePro
       {opened && (
         <div className="animate-fadeIn">
           <Hero data={data} />
+          <VerseSection data={data} />
           <CoupleSection data={data} />
           <EventDetails data={data} />
           {data.bankAccounts && data.bankAccounts.length > 0 && (

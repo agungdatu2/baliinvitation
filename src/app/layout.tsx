@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant, Hanken_Grotesk, Cormorant_Garamond, Dancing_Script, Bodoni_Moda, Fredoka } from "next/font/google";
+import { Cormorant, Hanken_Grotesk, Cormorant_Garamond, Dancing_Script, Bodoni_Moda, Fredoka, Pinyon_Script } from "next/font/google";
 import localFont from "next/font/local";
 import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
@@ -80,6 +80,14 @@ const fredoka = Fredoka({
   variable: "--font-confetti-display",
 });
 
+// Dipakai khusus tema "Solace" — tulisan tangan tipis & anggun untuk rujukan
+// ayat/doa (lebih ramping dari Dancing Script).
+const pinyonScript = Pinyon_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-solace-script",
+});
+
 export const metadata: Metadata = {
   // Wajib supaya og:image dengan URL relatif (mis. "/brand/logo.webp") di-resolve
   // jadi URL absolut — tanpa ini, WhatsApp/aplikasi chat lain gagal fetch gambar
@@ -101,7 +109,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="id"
-      className={`${cormorant.variable} ${hankenGrotesk.variable} ${hankenGroteskLabel.variable} ${cormorantLoading.variable} ${vogue.variable} ${museLoadingFont.variable} ${dancingScript.variable} ${bodoniModa.variable} ${fredoka.variable}`}
+      className={`${cormorant.variable} ${hankenGrotesk.variable} ${hankenGroteskLabel.variable} ${cormorantLoading.variable} ${vogue.variable} ${museLoadingFont.variable} ${dancingScript.variable} ${bodoniModa.variable} ${fredoka.variable} ${pinyonScript.variable}`}
     >
       <body>
         <noscript>

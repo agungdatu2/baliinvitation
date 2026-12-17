@@ -7,6 +7,7 @@ const config: Config = {
       fontFamily: {
         serif: ["var(--font-serif)", "serif"],
         script: ["var(--font-script)", "cursive"],
+        "solace-script": ["var(--font-solace-script)", "cursive"],
         "groove-display": ["var(--font-groove-display)", "Georgia", "serif"],
         "groove-body": ["var(--font-groove-body)", "Georgia", "serif"],
         "groove-label": ["var(--font-groove-label)", "system-ui", "sans-serif"],

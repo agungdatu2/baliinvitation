@@ -23,7 +23,7 @@ const reveal = (delay = 0) => ({
   transition: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] as const },
 });
 
-// Section pasangan Solace — latar krem terang, kutipan pembuka, lalu dua kartu
+// Section pasangan Solace — latar krem terang, dua kartu
 // berfoto melengkung (arch) berdampingan di desktop / bertumpuk di HP.
 export default function CoupleSection({ data }: { data: InvitationData }) {
   const t = getDict(data.language);
@@ -31,16 +31,7 @@ export default function CoupleSection({ data }: { data: InvitationData }) {
   return (
     <section id="couple" className="bg-[#f6f1e7] text-[#2b2f18] py-24 md:py-32 px-6">
       <div className="mx-auto max-w-5xl">
-        {(data.quote || t.defaultPrayerQuote) && (
-          <motion.p
-            {...reveal()}
-            className="mx-auto max-w-xl text-center font-groove-display italic text-xl md:text-2xl leading-relaxed text-[#2b2f18]/80 whitespace-pre-line"
-          >
-            {data.quote || t.defaultPrayerQuote}
-          </motion.p>
-        )}
-
-        <div className="mt-16 md:mt-24 grid gap-20 md:gap-12 md:grid-cols-2">
+        <div className="grid gap-20 md:gap-12 md:grid-cols-2">
           <Person
             label={t.theGroom}
             childLabel={t.sonOf}
