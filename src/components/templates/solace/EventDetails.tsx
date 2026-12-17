@@ -6,6 +6,9 @@ import { getDict } from "@/lib/i18n/lume";
 import { BODY } from "./typography";
 
 const DEFAULT_BANNER = "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85";
+// Klip stok gratis (Mixkit, tanpa watermark) — video bawaan banner kalau client
+// belum punya video hero maupun foto Save the Date sendiri (pola sama dgn Muse).
+const DEFAULT_BANNER_VIDEO = "https://assets.mixkit.co/videos/22738/22738-720.mp4";
 
 const fadeIn = (delay = 0) => ({
   initial: { opacity: 0, y: 28 },
@@ -38,7 +41,7 @@ function formatTime(hhmm: string | undefined, id: boolean) {
   return `${m[2] === "00" ? h12 : `${h12}.${m[2]}`} ${period}`;
 }
 
-// Section "Wedding Date" Solace — banner video (kalau ada) atau foto di atas
+// Section "Wedding Date" Solace — banner video (default) atau foto di atas
 // dengan judul "Wedding" serif + "Date" tulisan tangan menumpuk, lalu daftar
 // acara di latar putih gading: nama acara besar, tanggal & jam, tempat, tombol
 // Maps gelap, dipisah garis tipis.
@@ -48,8 +51,9 @@ export default function EventDetails({ data }: { data: InvitationData }) {
   const events = data.events ?? [];
   if (!events.length) return null;
 
-  // Banner: video dulu (heroVideoUrl, sama dengan hero), kalau client tidak punya
-  // video pakai foto Save the Date -> foto cover -> placeholder.
+  // Banner — urutan: video hero milik client -> foto Save the Date milik client ->
+  // video bawaan (default). Foto cover/placeholder jadi poster selama video dimuat.
+  const bannerVideo = data.heroVideoUrl || (data.reverieSaveTheDateImage ? undefined : DEFAULT_BANNER_VIDEO);
   const bannerImage = data.reverieSaveTheDateImage || data.coverImage || DEFAULT_BANNER;
 
   const blocks: { key: string; node: React.ReactNode }[] = [];
@@ -119,8 +123,8 @@ export default function EventDetails({ data }: { data: InvitationData }) {
     <section id="details" className="bg-[#faf8f2] text-[#2b2b28]">
       {/* Banner */}
       <div className="relative h-[42svh] min-h-[260px] md:h-[48svh] overflow-hidden">
-        {data.heroVideoUrl ? (
-          <video src={data.heroVideoUrl} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />
+        {bannerVideo ? (
+          <video src={bannerVideo} poster={bannerImage} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={bannerImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
