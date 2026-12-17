@@ -91,12 +91,29 @@ export default function EventDetails({ data }: { data: InvitationData }) {
       node: (
         <>
           <h3 className="font-groove-display text-4xl md:text-5xl text-[#2b2b28]" style={{ fontWeight: 400 }}>
-            {t.dresscode}
+            {t.dresscode.replace(/:$/, "").replace(/^dresscode$/i, "Dress Code")}
           </h3>
-          <p className={`mt-8 tracking-[0.06em] text-[#2b2b28]/85 ${BODY}`}>{t.dresscodeNote}</p>
-          <div className="mt-6 flex items-center justify-center gap-3">
+          <p className={`mx-auto mt-8 max-w-md tracking-[0.06em] text-[#2b2b28]/85 ${BODY}`}>{t.dresscodeNote}</p>
+          <div className="mt-12 flex flex-wrap items-end justify-center gap-x-6 gap-y-10 md:gap-x-8">
             {data.dressCode.map((item, i) => (
-              <span key={i} className="h-9 w-9 rounded-full border border-[#2b2b28]/25" style={{ backgroundColor: item.hex }} aria-hidden="true" />
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 36, scale: 0.9 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 0.6 }}
+                transition={{ duration: 0.8, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -8 }}
+                className="flex flex-col items-center"
+              >
+                {/* Swatch melengkung (arch) — senada dengan foto di section pasangan */}
+                <div
+                  className="relative h-28 w-[4.5rem] md:h-36 md:w-24 rounded-t-full shadow-[0_18px_30px_-14px_rgba(0,0,0,0.4)] ring-1 ring-black/10"
+                  style={{ backgroundColor: item.hex }}
+                >
+                  <div className="absolute inset-0 rounded-t-full bg-gradient-to-br from-white/30 via-transparent to-black/10" />
+                </div>
+                <p className="mt-4 font-groove-label text-[11px] uppercase tracking-[0.3em] text-[#2b2b28]/75">{item.label}</p>
+              </motion.div>
             ))}
           </div>
         </>
