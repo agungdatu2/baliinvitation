@@ -6,6 +6,7 @@ import { TemplateProps } from "@/types/invitation";
 import { getDict } from "@/lib/i18n/lume";
 import SplashGate from "./SplashGate";
 import Hero from "./Hero";
+import CoupleSection from "./CoupleSection";
 // SEMENTARA: section di bawah Hero masih meminjam komponen Nocturne sampai
 // didesain ulang satu per satu bareng client (cover + hero sudah Solace).
 // Ganti satu per satu dengan versi di folder ini, lalu hapus import ini.
@@ -97,6 +98,7 @@ export default function SolaceTemplate({ data, guestName, guestId }: TemplatePro
       {opened && (
         <div className="animate-fadeIn">
           <Hero data={data} />
+          <CoupleSection data={data} />
           <WeddingDetails data={data} />
           {data.bankAccounts && data.bankAccounts.length > 0 && (
             <WeddingGift accounts={data.bankAccounts} image={data.weddingGiftImage || data.reverieSaveTheDateImage} lang={data.language} />
