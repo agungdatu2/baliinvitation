@@ -49,6 +49,9 @@ export const LUME_DICT = {
     seconds: "Detik",
     googleMaps: "Google Maps",
     saveTheDate: "Save The Date",
+    weddingWord: "Wedding",
+    dateWord: "Date",
+    untilFinish: "Selesai",
     addToCalendar: "Tambah ke Kalender",
 
     // LiveStreaming
@@ -157,6 +160,9 @@ export const LUME_DICT = {
     seconds: "Seconds",
     googleMaps: "Google Maps",
     saveTheDate: "Save The Date",
+    weddingWord: "Wedding",
+    dateWord: "Date",
+    untilFinish: "Finish",
     addToCalendar: "Add to Calendar",
 
     liveStreamingTitle: "Live Streaming",

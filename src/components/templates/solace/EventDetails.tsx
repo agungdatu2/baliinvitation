@@ -1,10 +1,11 @@
 "use client";
 
 import { motion } from "motion/react";
-import { MapPin, Tv } from "lucide-react";
 import { InvitationData } from "@/types/invitation";
 import { getDict } from "@/lib/i18n/lume";
 import { BODY } from "./typography";
+
+const DEFAULT_BANNER = "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85";
 
 const fadeIn = (delay = 0) => ({
   initial: { opacity: 0, y: 28 },
@@ -13,129 +14,153 @@ const fadeIn = (delay = 0) => ({
   transition: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] as const },
 });
 
-// "08:00" -> { label: "8", period: "AM" }; menit baru tampil kalau bukan :00.
-function formatTime12(hhmm?: string) {
-  const match = /^(\d{1,2}):(\d{2})$/.exec(hhmm?.trim() ?? "");
-  if (!match) return null;
-  let hour = parseInt(match[1], 10);
-  const minute = match[2];
-  const period = hour >= 12 ? "PM" : "AM";
-  hour = hour % 12 || 12;
-  return { label: minute === "00" ? `${hour}` : `${hour}.${minute}`, period };
-}
-
-function formatTimeRange(timeStart: string, timeEnd: string | undefined) {
-  const start = formatTime12(timeStart);
-  if (!start) return null;
-  const end = formatTime12(timeEnd);
-  if (!end) return `${start.label} ${start.period}`;
-  if (end.period === start.period) return `${start.label} - ${end.label} ${end.period}`;
-  return `${start.label} ${start.period} - ${end.label} ${end.period}`;
-}
-
 // events[].date = "YYYY-MM-DD" — diformat dengan timeZone UTC supaya tanggalnya
 // tidak bergeser oleh zona waktu server/browser.
-function formatEventDate(date: string, locale: string, opts: Intl.DateTimeFormatOptions) {
-  return new Date(`${date.slice(0, 10)}T12:00:00Z`).toLocaleDateString(locale, { ...opts, timeZone: "UTC" });
+function formatEventDate(date: string, locale: string) {
+  return new Date(`${date.slice(0, 10)}T12:00:00Z`).toLocaleDateString(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
-// Section detail acara Solace — latar zaitun gelap (kontras dgn section pasangan
-// yang krem), tanggal besar di atas, lalu kartu acara bergaris tipis (1 kolom
-// kalau 1 acara, 2 kolom di desktop kalau lebih), dress code & live streaming.
+// Jam: Indonesia pakai format 24 jam "10.00", Inggris 12 jam "10 AM". Tanpa jam
+// selesai -> "10.00 – Selesai" / "10 AM – Finish".
+function formatTime(hhmm: string | undefined, id: boolean) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm?.trim() ?? "");
+  if (!m) return null;
+  const hour = parseInt(m[1], 10);
+  if (id) return `${String(hour).padStart(2, "0")}.${m[2]}`;
+  const period = hour >= 12 ? "PM" : "AM";
+  const h12 = hour % 12 || 12;
+  return `${m[2] === "00" ? h12 : `${h12}.${m[2]}`} ${period}`;
+}
+
+// Section "Wedding Date" Solace — banner video (kalau ada) atau foto di atas
+// dengan judul "Wedding" serif + "Date" tulisan tangan menumpuk, lalu daftar
+// acara di latar putih gading: nama acara besar, tanggal & jam, tempat, tombol
+// Maps gelap, dipisah garis tipis.
 export default function EventDetails({ data }: { data: InvitationData }) {
   const t = getDict(data.language);
+  const isId = (data.language ?? "id") === "id";
   const events = data.events ?? [];
   if (!events.length) return null;
 
-  const first = events[0].date;
-  const weekday = formatEventDate(first, t.dateLocale, { weekday: "long" });
-  const fullDate = formatEventDate(first, t.dateLocale, { day: "numeric", month: "long", year: "numeric" });
-  const extras = [data.dressCode?.length ? "dress" : null, data.livestreamUrl ? "live" : null].filter(Boolean).length;
-  const cardCount = events.length + extras;
+  // Banner: video dulu (heroVideoUrl, sama dengan hero), kalau client tidak punya
+  // video pakai foto Save the Date -> foto cover -> placeholder.
+  const bannerImage = data.reverieSaveTheDateImage || data.coverImage || DEFAULT_BANNER;
+
+  const blocks: { key: string; node: React.ReactNode }[] = [];
+
+  events.forEach((ev, i) => {
+    const start = formatTime(ev.timeStart, isId);
+    const end = formatTime(ev.timeEnd, isId);
+    const time = start ? `${start} – ${end ?? t.untilFinish}` : null;
+    blocks.push({
+      key: `ev-${i}`,
+      node: (
+        <>
+          <h3 className="font-groove-display text-4xl md:text-5xl text-[#2b2b28]" style={{ fontWeight: 400 }}>
+            {ev.name}
+          </h3>
+          <div className={`mt-8 space-y-1 tracking-[0.06em] text-[#2b2b28]/85 ${BODY}`}>
+            <p>{formatEventDate(ev.date, t.dateLocale)}</p>
+            {time && <p>{time}</p>}
+          </div>
+          {(ev.venueName || ev.location) && (
+            <div className={`mt-6 space-y-1 tracking-[0.06em] text-[#2b2b28]/85 ${BODY}`}>
+              {ev.venueName && <p>{ev.venueName}</p>}
+              {ev.location && <p>{ev.location}</p>}
+            </div>
+          )}
+          {ev.mapsUrl && <ActionButton href={ev.mapsUrl} label={t.googleMaps} />}
+        </>
+      ),
+    });
+  });
+
+  if (data.dressCode && data.dressCode.length > 0) {
+    blocks.push({
+      key: "dress",
+      node: (
+        <>
+          <h3 className="font-groove-display text-4xl md:text-5xl text-[#2b2b28]" style={{ fontWeight: 400 }}>
+            {t.dresscode}
+          </h3>
+          <p className={`mt-8 tracking-[0.06em] text-[#2b2b28]/85 ${BODY}`}>{t.dresscodeNote}</p>
+          <div className="mt-6 flex items-center justify-center gap-3">
+            {data.dressCode.map((item, i) => (
+              <span key={i} className="h-9 w-9 rounded-full border border-[#2b2b28]/25" style={{ backgroundColor: item.hex }} aria-hidden="true" />
+            ))}
+          </div>
+        </>
+      ),
+    });
+  }
+
+  if (data.livestreamUrl) {
+    blocks.push({
+      key: "live",
+      node: (
+        <>
+          <h3 className="font-groove-display text-4xl md:text-5xl text-[#2b2b28]" style={{ fontWeight: 400 }}>
+            {t.liveStreamingTitle}
+          </h3>
+          {data.livestreamNote && <p className={`mt-8 tracking-[0.06em] text-[#2b2b28]/85 ${BODY}`}>{data.livestreamNote}</p>}
+          <ActionButton href={data.livestreamUrl} label={t.watchLive} />
+        </>
+      ),
+    });
+  }
 
   return (
-    <section id="details" className="bg-[#2b2f18] text-[#f6f1e7] py-24 md:py-32 px-6">
-      <div className="mx-auto max-w-5xl">
-        <div className="text-center">
-          <motion.p {...fadeIn()} className="font-groove-label text-[11px] md:text-xs uppercase tracking-[0.4em] text-[#d9c9a3]">
-            {t.saveTheDate}
-          </motion.p>
-          <motion.h2 {...fadeIn(0.1)} className="mt-5 font-groove-display text-5xl md:text-7xl leading-[1.05]" style={{ fontWeight: 400 }}>
-            {weekday}
-          </motion.h2>
-          <motion.p {...fadeIn(0.2)} className="mt-3 font-groove-display italic text-2xl md:text-3xl text-[#f6f1e7]/80">
-            {fullDate}
-          </motion.p>
-        </div>
+    <section id="details" className="bg-[#faf8f2] text-[#2b2b28]">
+      {/* Banner */}
+      <div className="relative h-[42svh] min-h-[260px] md:h-[48svh] overflow-hidden">
+        {data.heroVideoUrl ? (
+          <video src={data.heroVideoUrl} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={bannerImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        )}
+        <div className="absolute inset-0 bg-[#14170a]/45" />
+        <motion.div {...fadeIn()} className="absolute inset-0 flex items-center justify-center">
+          <h2 className="relative text-[#faf8f2]">
+            <span className="block font-groove-display text-6xl md:text-8xl leading-none" style={{ fontWeight: 400 }}>
+              {t.weddingWord}
+            </span>
+            <span className="absolute left-[54%] top-[56%] font-solace-script text-5xl md:text-7xl leading-none">{t.dateWord}</span>
+          </h2>
+        </motion.div>
+      </div>
 
-        <div className={`mt-14 md:mt-20 grid gap-6 ${cardCount > 1 ? "md:grid-cols-2" : "max-w-xl mx-auto"}`}>
-          {events.map((ev, i) => {
-            const time = formatTimeRange(ev.timeStart, ev.timeEnd);
-            const place = [ev.venueName, ev.location].filter(Boolean).join(", ");
-            const showDate = events.some((e) => e.date.slice(0, 10) !== first.slice(0, 10));
-            return (
-              <motion.article key={i} {...fadeIn(0.1 + i * 0.12)} className="flex flex-col border border-[#f6f1e7]/20 p-8 md:p-10 text-center">
-                <h3 className="font-groove-display text-3xl md:text-4xl" style={{ fontWeight: 400 }}>
-                  {ev.name}
-                </h3>
-                <div className="mx-auto my-5 h-px w-10 bg-[#d9c9a3]/60" />
-                {showDate && (
-                  <p className="font-groove-label text-xs uppercase tracking-[0.2em] text-[#f6f1e7]/70">
-                    {formatEventDate(ev.date, t.dateLocale, { weekday: "long", day: "numeric", month: "long" })}
-                  </p>
-                )}
-                {time && <p className="mt-1 font-groove-display italic text-xl text-[#d9c9a3]">{time}</p>}
-                {place && <p className={`mt-5 ${BODY} text-[#f6f1e7]/80`}>{place}</p>}
-                {ev.mapsUrl && (
-                  <a
-                    href={ev.mapsUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mx-auto mt-7 inline-flex items-center gap-2 rounded-full border border-[#f6f1e7]/40 px-6 py-2.5 font-groove-label text-xs uppercase tracking-[0.2em] hover:bg-[#f6f1e7] hover:text-[#2b2f18] transition"
-                  >
-                    <MapPin size={14} strokeWidth={1.75} />
-                    {t.googleMaps}
-                  </a>
-                )}
-              </motion.article>
-            );
-          })}
-
-          {data.dressCode && data.dressCode.length > 0 && (
-            <motion.article {...fadeIn(0.1 + events.length * 0.12)} className="border border-[#f6f1e7]/20 p-8 md:p-10 text-center">
-              <h3 className="font-groove-display text-3xl md:text-4xl" style={{ fontWeight: 400 }}>
-                {t.dresscode}
-              </h3>
-              <div className="mx-auto my-5 h-px w-10 bg-[#d9c9a3]/60" />
-              <p className={`${BODY} text-[#f6f1e7]/80`}>{t.dresscodeNote}</p>
-              <div className="mt-6 flex items-center justify-center gap-3">
-                {data.dressCode.map((item, i) => (
-                  <span key={i} className="h-9 w-9 rounded-full border border-[#f6f1e7]/40" style={{ backgroundColor: item.hex }} aria-hidden="true" />
-                ))}
-              </div>
-            </motion.article>
-          )}
-
-          {data.livestreamUrl && (
-            <motion.article {...fadeIn(0.1 + (events.length + 1) * 0.12)} className="border border-[#f6f1e7]/20 p-8 md:p-10 text-center">
-              <h3 className="font-groove-display text-3xl md:text-4xl" style={{ fontWeight: 400 }}>
-                {t.liveStreamingTitle}
-              </h3>
-              <div className="mx-auto my-5 h-px w-10 bg-[#d9c9a3]/60" />
-              {data.livestreamNote && <p className={`${BODY} text-[#f6f1e7]/80`}>{data.livestreamNote}</p>}
-              <a
-                href={data.livestreamUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mx-auto mt-7 inline-flex items-center gap-2 rounded-full border border-[#f6f1e7]/40 px-6 py-2.5 font-groove-label text-xs uppercase tracking-[0.2em] hover:bg-[#f6f1e7] hover:text-[#2b2f18] transition"
-              >
-                <Tv size={14} strokeWidth={1.75} />
-                {t.watchLive}
-              </a>
-            </motion.article>
-          )}
-        </div>
+      {/* Daftar acara */}
+      <div className="mx-auto max-w-3xl px-6 py-20 md:py-28">
+        {blocks.map((b, i) => (
+          <motion.div
+            key={b.key}
+            {...fadeIn(0.05)}
+            className={`text-center ${i > 0 ? "mt-16 md:mt-20 border-t border-[#2b2b28]/15 pt-16 md:pt-20" : ""}`}
+          >
+            {b.node}
+          </motion.div>
+        ))}
       </div>
     </section>
+  );
+}
+
+function ActionButton({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="mt-8 inline-block rounded-md bg-[#2b2b28] px-10 py-4 font-groove-label text-sm uppercase tracking-[0.3em] text-[#faf8f2] hover:bg-black transition"
+    >
+      {label}
+    </a>
   );
 }
