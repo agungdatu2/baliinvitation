@@ -6,6 +6,7 @@ import MuseTemplate from "./muse/MuseTemplate";
 import GrandOpeningTemplate from "./grand-opening/GrandOpeningTemplate";
 import NocturneTemplate from "./nocturne/NocturneTemplate";
 import ConfettiTemplate from "./confetti/ConfettiTemplate";
+import SolaceTemplate from "./solace/SolaceTemplate";
 
 // Daftar semua template yang tersedia. Tambah template baru cukup:
 // 1. buat folder src/components/templates/<key>/
@@ -20,4 +21,6 @@ export const TEMPLATE_REGISTRY: Record<string, ComponentType<TemplateProps>> = {
   nocturne: NocturneTemplate,
   // Ulang tahun anak (kategori "ulang-tahun"), terdaftar di Template DB. Preview via /theme-preview/confetti.
   confetti: ConfettiTemplate,
+  // Pernikahan, sedang dibangun (baru Cover + Hero). BELUM ada di Template DB — preview via /theme-preview/solace.
+  solace: SolaceTemplate,
 };
